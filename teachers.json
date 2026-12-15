@@ -1,0 +1,115 @@
+{
+  "_help": "Teacher names for the Teachers view. Each teacher: the name to show, then the spellings that mean them (lower case). A single word (e.g. 'shipra') matches 'Shipra Ma'am', 'Dr. Shipra' etc.; two words (e.g. 'tushar patel') also match titles with no Sir/Ma'am. Teachers not listed still show up, under the name written in the title.",
+  "teachers": {
+    "Dr. Shipra Tiwari": [
+      "shipra",
+      "shipra tiwari",
+      "shipari",
+      "sipra",
+      "shipari tiwari",
+      "sipra tiwari"
+    ],
+    "Sanjay Arya Sir": [
+      "sanjay",
+      "sanjay arya"
+    ],
+    "Tamsa Tyagi Ma'am": [
+      "tamsa",
+      "tamsa tyagi"
+    ],
+    "Tushar Patel Sir": [
+      "tushar",
+      "tushar patel"
+    ],
+    "Shikhar Singh Sir": [
+      "shikhar",
+      "shikhar singh",
+      "sikhar"
+    ],
+    "Arshpreet Kaur Ma'am": [
+      "arshpreet",
+      "arshpreet kaur"
+    ],
+    "Prince Sir": [
+      "prince"
+    ],
+    "Sunil Jangra Sir": [
+      "sunil",
+      "sunil jangra"
+    ],
+    "Dr. Chelsy Ma'am": [
+      "chelsy"
+    ],
+    "Kirti Ma'am": [
+      "kirti",
+      "kriti"
+    ],
+    "Anu Ma'am": [
+      "anu"
+    ],
+    "Sumit Sir": [
+      "sumit"
+    ],
+    "Dr. Vani Ma'am": [
+      "vani"
+    ],
+    "Vineet Khatri Sir": [
+      "vineet",
+      "vineet khatri"
+    ],
+    "Adarsh Rai Sir": [
+      "adarsh",
+      "adarsh rai"
+    ],
+    "Madhuparna Ma'am": [
+      "madhuparna"
+    ],
+    "Joginder Sir": [
+      "joginder"
+    ],
+    "Aliza Ma'am": [
+      "aliza"
+    ],
+    "Nikita Ma'am": [
+      "nikita"
+    ],
+    "Arya Ma'am": [
+      "arya"
+    ],
+    "Subhojeet Sir": [
+      "subhojeet",
+      "shubhojeet"
+    ],
+    "Nirja Ma'am": [
+      "nirja"
+    ],
+    "Ashish Sir": [
+      "ashish"
+    ],
+    "Soumyarup Sarkar Sir": [
+      "soumyarup",
+      "soumyarup sarkar"
+    ],
+    "Misbah Sir": [
+      "misbah"
+    ],
+    "Anwar Sir": [
+      "anwar"
+    ]
+  },
+  "_help_former": "Teachers no longer with us. The Teachers page hides them unless 'Show former teachers' is on. Their videos and numbers are kept.",
+  "former": [
+    "Arshpreet Kaur Ma'am",
+    "Adarsh Rai Sir",
+    "Ashish Sir",
+    "Deveeka Ma'am",
+    "Kirti Ma'am",
+    "Astha Ma'am",
+    "Madhuparna Ma'am",
+    "Misbah Sir",
+    "Saumya Sir",
+    "Madhu Ma'am",
+    "Subhojeet Sir",
+    "Shekhar Sir"
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "_help": "Which YouTube channels are added together in each column of the Daily report. Edit names/ids here; channel ids are listed by: python -m tracker channels",
+  "groups": {
+    "NEET": [
+      {
+        "id": "UCfO95rYweqZWseyvSqPCMWQ",
+        "name": "NEET Infinity Learn"
+      },
+      {
+        "id": "UCUPFz60m1AG25p36j2YarWQ",
+        "name": "Infinity NEET Counselling"
+      },
+      {
+        "id": "UCB0fXfnIWONWGjZxlTl9PlQ",
+        "name": "NEETverse"
+      },
+      {
+        "id": "UCGgOEYxjyG1MSDTkOcnwCqA",
+        "name": "NEETVani"
+      },
+      {
+        "id": "UCxjxBirCoIkIHRgKM8ixWDQ",
+        "name": "weNEET Chemistry (@weNEET.chemistry)"
+      }
+    ],
+    "Class 12": [
+      {
+        "id": "UCes5pBOzXeQnxwz0YNLopuA",
+        "name": "Infinity Class 12 Science"
+      },
+      {
+        "id": "UC7xL-cD7Ok--2BWsfJufhjw",
+        "name": "Infinity Class 11 Science"
+      }
+    ],
+    "Foundation 9 & 10": [
+      {
+        "id": "UCRtyTHVYYiCPj0RtU_nmG-g",
+        "name": "Infinity Foundation 9th & 10th"
+      },
+      {
+        "id": "UCUmc7zWV6PsU367QZpjDl2g",
+        "name": "Infinity ICSE 9 & 10"
+      },
+      {
+        "id": "UCpI1k417c4YNrccjX0PipDw",
+        "name": "Board Hustlers 9th & 10th"
+      },
+      {
+        "id": "UCWhCaYOvunrg2ykd1x7H7Ww",
+        "name": "Board Hustlers 9th & 10th ICSE"
+      },
+      {
+        "id": "UCDGty369JvRPrw317FPgZNg",
+        "name": "Infinity Class 9"
+      }
+    ],
+    "Other": [
+      {
+        "id": "UCtsqaiOTnTJQKVmlA1-t_BA",
+        "name": "NEST & IAT Infinity Learn"
+      },
+      {
+        "id": "UCcBU8IUYwWkWOqeWHYa9wfA",
+        "name": "Infinity Nursing Exams"
+      }
+    ]
+  }
+}

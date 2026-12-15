@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="claude:search" content="Decisions hub: open decisions for every project, pick an option and Claude applies it">
+<title>Decisions Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a decision register across projects; pick, note, done
+   PICTURE mint field with the open count per project
+   COLOUR white/black, one mint field #b8f5d0; night black with mint ink
+   TYPE Space Grotesk 700 for figures and titles + Inter for text */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0c0c);--ink:light-dark(#111312,#eef3f0);--mute:light-dark(#5b605d,#9aa39e);--rule:light-dark(#e3e6e4,#262a28);--mint:light-dark(#b8f5d0,#123a26);--mintink:light-dark(#0c2b1b,#b8f5d0);--chip:light-dark(#f2f4f3,#181b1a);--warn:light-dark(#fff1c2,#3a3110)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.05;margin:0 0 8px}
+h2{font-size:24px;line-height:1.15;margin:0 0 6px}
+h3{font-size:19px;line-height:1.25;margin:0 0 8px}
+p{margin:0 0 10px;max-width:68ch}
+.band{padding:clamp(20px,3vw,40px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.meta{color:var(--mute);font-size:14px}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--ink);background:var(--bg);padding:8px 14px;min-height:40px}
+button.pri{background:var(--ink);color:var(--bg)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,.opt:focus-within{outline:2px solid var(--ink);outline-offset:2px}
+input[type=text],textarea{width:100%;border:1px solid var(--rule);background:var(--bg);padding:8px 10px}
+textarea{min-height:64px;resize:vertical}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tabs button{border-color:var(--rule);background:var(--chip)}
+.tabs button[aria-pressed=true]{background:var(--mint);color:var(--mintink);border-color:var(--mintink);font-weight:600}
+.tabs .cnt{font-family:"Space Grotesk";font-weight:700;margin-left:6px}
+.first{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);max-width:1240px;margin:0 auto}
+.field{background:var(--mint);color:var(--mintink);padding:clamp(20px,3vw,36px)}
+.field .num{font-size:clamp(64px,9vw,110px);font-weight:700;line-height:.9}
+.field .lbl{font-size:17px;font-weight:600;margin:6px 0 18px}
+.field .sub{font-size:15px}
+.side{padding:clamp(20px,3vw,36px);border:1px solid var(--rule);border-left:0}
+.sess{list-style:none;margin:8px 0 14px;padding:0;border-top:1px solid var(--rule)}
+.sess li{border-bottom:1px solid var(--rule);padding:9px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
+.sess small{display:block;color:var(--mute)}
+.copyline{display:flex;gap:8px;align-items:stretch}
+.copyline code{flex:1;background:var(--chip);padding:8px 10px;font-size:13px;overflow-wrap:anywhere}
+.item{border-top:2px solid var(--ink);padding:20px 0 26px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:28px}
+.area{font-size:14px;color:var(--mute);margin-bottom:4px}
+.tag{font-size:12px;padding:2px 8px;background:var(--mint);color:var(--mintink);font-weight:600;margin-left:6px}
+.ev{font-size:15px;color:var(--mute)}
+.opts{display:grid;gap:8px}
+.opt{border:1px solid var(--rule);padding:10px 12px;display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;cursor:pointer}
+.opt input{margin-top:4px}
+.opt b{display:block}
+.opt.cur .now{font-size:13px;color:var(--mute);font-weight:500}
+.opt:has(input:checked){border-color:var(--ink);background:var(--chip)}
+.act{display:grid;gap:8px;margin-top:4px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;border-bottom:2px solid var(--ink)}
+.st{font-size:13px;padding:2px 8px;white-space:nowrap;display:inline-block}
+.st.todo{background:var(--warn)}
+.st.done{background:var(--mint);color:var(--mintink)}
+.st.none{background:var(--chip);color:var(--mute)}
+.cols{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:40px}
+ul.plain{margin:0;padding-left:18px}
+ul.plain li{margin-bottom:10px}
+details{border-top:1px solid var(--rule);padding:12px 0}
+summary{cursor:pointer;font-weight:600}
+.form{display:grid;gap:10px;margin-top:12px;max-width:640px}
+.form label{font-size:14px;color:var(--mute);display:grid;gap:4px}
+#banner{background:var(--warn);padding:10px max(5vw,16px);font-size:15px}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;font-size:14px}
+.empty{color:var(--mute);padding:12px 0}
+.sect{padding-top:clamp(36px,5vw,64px)}
+.sechead{border-top:4px solid var(--ink);padding-top:14px;margin-bottom:18px}
+.sechead h2{font-size:clamp(26px,3vw,34px);display:flex;align-items:center;gap:12px;margin:0 0 4px}
+.sechead .pill{font-size:16px;background:var(--mint);color:var(--mintink);padding:2px 12px;line-height:1.6}
+.sechead + .item{border-top:1px solid var(--rule)}
+.item{border-top:1px solid var(--rule)}
+.wait{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
+.wait li{display:flex;justify-content:space-between;gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--rule)}
+.dec .when{font-size:13px}
+.more{margin-top:12px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.card{display:flex;flex-direction:column;gap:8px;text-align:left;border:1px solid var(--rule);border-top:4px solid var(--ink);background:var(--bg);padding:20px;min-height:200px}
+button.card:hover{background:var(--chip)}
+.cname{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;font-size:24px;line-height:1.15;letter-spacing:-.02em}
+.cnum{margin-top:auto;font-size:16px}
+.cnum b{font-family:"Space Grotesk",Inter,sans-serif;font-size:48px;line-height:1;margin-right:6px}
+.cfoot{display:flex;gap:6px;flex-wrap:wrap}
+.card.add{border-top-color:var(--rule);border-style:dashed;cursor:default}
+.card.add label{display:grid;gap:4px}
+.back{border:0;background:none;padding:0;min-height:32px;color:var(--mute);margin-bottom:6px}
+.back:hover{color:var(--ink);text-decoration:underline}
+@media(max-width:860px){.first{grid-template-columns:minmax(0,1fr)}.side{border-left:1px solid var(--rule);border-top:0}.item,.cols{grid-template-columns:minmax(0,1fr);gap:14px}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{border:0;padding:3px 0}}
+</style>
+</head>
+<body>
+<div id="banner" hidden></div>
+
+<div class="band" style="padding-bottom:0">
+  <div class="wrap" id="head">
+    <h1>Decisions</h1>
+  </div>
+</div>
+
+<main id="proj"><p class="band empty">Loading…</p></main>
+
+<div id="toast" hidden></div>
+
+<script>
+{
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $ = id => document.getElementById(id);
+const newId = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const slugOf = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "project";
+const PAGE = "https://claude.ai/artifact/3ayc7Y1ngKpucy3YHNFAbA";
+
+let db = null, projects = [], decisions = [], gotP = false, gotD = false, showAll = false;
+const ls = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+let current = decodeURIComponent(location.hash.slice(1));
+function go(id) {
+  current = id; showAll = false;
+  try { history.pushState(null, "", id ? "#" + encodeURIComponent(id) : location.pathname + location.search); } catch {}
+  render(); scrollTo(0, 0);
+}
+addEventListener("popstate", () => { current = decodeURIComponent(location.hash.slice(1)); showAll = false; render(); });
+
+function homeHTML() {
+  const cards = projects.map(p => {
+    const mine = decisions.filter(d => d.project === p.id);
+    const open = mine.filter(d => d.status === "open").length;
+    const todo = mine.filter(d => d.status === "decided" && d.claude?.state === "todo").length;
+    const wait = mine.filter(d => d.status === "waiting").length;
+    return `<button class="card" data-p="${esc(p.id)}">
+      <span class="cname">${esc(p.name)}</span>
+      ${p.desc ? `<span class="meta">${esc(p.desc)}</span>` : ""}
+      <span class="cnum"><b>${open}</b> open</span>
+      <span class="cfoot">${todo ? `<span class="st todo">${todo} to apply</span>` : ""}${wait ? `<span class="st none">${wait} waiting</span>` : ""}</span>
+    </button>`;
+  }).join("");
+  return `<div class="band" style="padding-top:16px"><div class="wrap">
+    <div class="cards">${cards}
+      <div class="card add">
+        <span class="cname">Add a project</span>
+        <label class="meta">Name<input type="text" id="npName" placeholder="e.g. Sales dashboard"></label>
+        <label class="meta">Folder of its Claude Code session (optional)<input type="text" id="npFolder" placeholder="C:\\Users\\...\\MyProject"></label>
+        <div><button class="pri" id="npAdd">Add project</button></div>
+      </div>
+    </div>
+  </div></div>`;
+}
+
+function toast(t) { const el = $("toast"); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 2500); }
+function banner(t) { const b = $("banner"); b.textContent = t; b.hidden = !t; }
+
+function render() {
+  if (!gotP || !gotD) return;
+  projects.sort((a, b) => (a.order ?? 99) - (b.order ?? 99) || String(a.name).localeCompare(b.name));
+  const p = projects.find(x => x.id === current);
+  if (!p) {
+    $("head").innerHTML = `<h1>Decisions</h1><p class="meta">All your projects. Open one to decide; its Claude session reads the choice, makes the change and marks it done.</p>`;
+    $("proj").innerHTML = homeHTML();
+    return;
+  }
+  $("head").innerHTML = `<button class="back" data-home="1">← All projects</button><h1>${esc(p.name)}</h1>`;
+  const mine = decisions.filter(d => d.project === p.id).sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
+  const open = mine.filter(d => d.status === "open");
+  const decided = mine.filter(d => d.status === "decided").sort((a, b) => String(b.decidedAt || "").localeCompare(String(a.decidedAt || "")));
+  const waiting = mine.filter(d => d.status === "waiting");
+  const todo = decided.filter(d => d.claude?.state === "todo").length;
+  const ask = `Connect this project to my Decisions Hub: ${PAGE} (artifact slug 14f0b4bf-2336-4add-af3b-8e78fbd7fd41), project id "${p.id}". ` +
+    `Save this to your project memory: at the start of each session, and whenever I say "check the decisions hub", ` +
+    `read the hub's database (db_list, collection "decisions"), take items with project "${p.id}", status "decided" and claude.state "todo", ` +
+    `apply each one (follow its note), then set claude to {state: "done", note: what you changed}. ` +
+    `When a new question needs my decision, add it there as status "open" with options. Do it once now.`;
+  const sessions = (p.sessions || []).map((s, i) => `<li><span><b>${esc(s.name)}</b><small>${esc(s.where || "")}</small></span>
+      <button data-rmsess="${i}" aria-label="Remove ${esc(s.name)}">Remove</button></li>`).join("");
+
+  $("proj").innerHTML = `
+  <div class="band" style="padding-top:16px">
+    <div class="first">
+      <div class="field">
+        <div class="num">${open.length}</div>
+        <div class="lbl">decision${open.length === 1 ? "" : "s"} open</div>
+        <div class="sub">${todo ? `<b>${todo}</b> decided, waiting for Claude to apply` : "Nothing waiting for Claude"}</div>
+        ${p.desc ? `<p class="sub" style="margin-top:14px">${esc(p.desc)}</p>` : ""}
+      </div>
+      <div class="side">
+        <h2>Connected Claude sessions</h2>
+        <p class="meta">To connect a Claude Code chat, paste this into it once. It remembers the hub after that. Later, just say "check the decisions hub".</p>
+        <div class="copyline"><code id="askLine">${esc(ask)}</code><button id="copyAsk">Copy</button></div>
+        <ul class="sess">${sessions || `<li class="empty">None connected yet.</li>`}</ul>
+        <details><summary>Connect a session</summary>
+          <div class="form">
+            <label>Session name<input type="text" id="nsName" placeholder="e.g. YouTube tracker build"></label>
+            <label>Folder<input type="text" id="nsWhere" placeholder="C:\\Users\\...\\Project"></label>
+            <div><button class="pri" id="nsAdd">Connect</button></div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <section class="band sect"><div class="wrap">
+    ${secHead("Open decisions", open.length, "Pick an option and press Decide.")}
+    ${open.length ? open.map(itemHTML).join("") : `<p class="empty">No open decisions.</p>`}
+    <details><summary>Add a decision</summary>
+      <div class="form">
+        <label>Question<input type="text" id="ndQ"></label>
+        <label>Background (optional)<textarea id="ndEv"></textarea></label>
+        <label>Options, one per line<textarea id="ndOpts" placeholder="Option A&#10;Option B"></textarea></label>
+        <div><button class="pri" id="ndAdd">Add decision</button></div>
+      </div>
+    </details>
+  </div></section>
+
+  <section class="band sect"><div class="wrap">
+    ${secHead("Waiting on someone else", waiting.length, "Not decisions, but they block work. Press Done when it's sorted.")}
+    ${waiting.length ? `<ul class="wait">${waiting.map(w => `<li><span>${esc(w.q)}</span><button data-done="${esc(w.id)}">Done</button></li>`).join("")}</ul>` : `<p class="empty">Nothing.</p>`}
+    <div class="row" style="margin-top:12px;max-width:640px"><input type="text" id="nwQ" placeholder="Add something you're waiting on" aria-label="Add something you're waiting on" style="flex:1"><button id="nwAdd">Add</button></div>
+  </div></section>
+
+  <section class="band sect"><div class="wrap">
+    ${secHead("Decided", decided.length, "Newest first. Claude marks each one Done after making the change.")}
+    ${decided.length ? `<table class="stack dec"><thead><tr><th>Decision</th><th>Claude</th><th></th></tr></thead><tbody>
+      ${(showAll ? decided : decided.slice(0, 5)).map(d => `<tr><td><b>${esc(d.choiceText || d.q)}</b>${d.choiceText && d.q && !d.choiceText.includes(d.q) ? `<div class="meta">${esc(d.q)}</div>` : ""}${d.note ? `<div class="meta">Note: ${esc(d.note)}</div>` : ""}${d.why ? `<div class="meta">${esc(d.why)}</div>` : ""}<div class="meta when">${esc(fmtDay(d.decidedAt))}</div></td>
+        <td>${stateHTML(d)}</td>
+        <td>${(d.opts || []).length ? `<button data-reopen="${esc(d.id)}">Reopen</button>` : ""}</td></tr>`).join("")}
+    </tbody></table>
+    ${decided.length > 5 ? `<button id="toggleAll" class="more">${showAll ? "Show latest 5" : `Show all ${decided.length}`}</button>` : ""}` : `<p class="empty">Nothing decided yet.</p>`}
+  </div></section>`;
+}
+
+function secHead(title, n, sub) {
+  return `<header class="sechead"><h2>${esc(title)}<span class="pill">${n}</span></h2>${sub ? `<p class="meta">${esc(sub)}</p>` : ""}</header>`;
+}
+function fmtDay(s) {
+  if (!s) return "";
+  const d = new Date(s);
+  return isNaN(d) ? String(s) : d.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+}
+
+function stateHTML(d) {
+  const c = d.claude || {};
+  if (c.state === "todo") return `<span class="st todo">To apply</span>`;
+  if (c.state === "done") return `<span class="st done">Done</span>${c.note ? `<div class="meta">${esc(c.note)}</div>` : ""}`;
+  return `<span class="st none">Nothing to do</span>`;
+}
+
+function itemHTML(d) {
+  const cur = (d.opts || []).findIndex(o => o.cur);
+  return `<section class="item" id="${esc(d.id)}">
+    <div><div class="area">${esc(d.area || "")}${d.hi ? `<span class="tag">Affects numbers</span>` : ""}</div>
+      <h3>${esc(d.q)}</h3>${d.ev ? `<p class="ev">${esc(d.ev)}</p>` : ""}
+      ${d.who ? `<p class="meta">Decides: ${esc(d.who)}</p>` : ""}</div>
+    <div class="opts" role="radiogroup" aria-label="${esc(d.q)}">
+      ${(d.opts || []).map((o, i) => `<label class="opt${o.cur ? " cur" : ""}"><input type="radio" name="o_${esc(d.id)}" value="${i}"${i === cur ? " checked" : ""}>
+        <span><b>${esc(o.t)}${o.cur ? ` <span class="now">· happens now</span>` : ""}</b>${o.d ? `<span class="meta">${esc(o.d)}</span>` : ""}</span></label>`).join("")}
+      <div class="act">
+        <input type="text" id="note_${esc(d.id)}" placeholder="Note for Claude (optional)" aria-label="Note for Claude">
+        <div class="row"><button class="pri" data-decide="${esc(d.id)}">Decide</button></div>
+      </div>
+    </div>
+  </section>`;
+}
+
+async function save(path, fn, msg) {
+  if (!db) { toast("Not connected, can't save"); return; }
+  try { await fn(db.doc(path)); toast(msg); }
+  catch (e) { toast("Couldn't save: " + (e?.message || e)); }
+}
+
+document.addEventListener("click", async e => {
+  const t = e.target.closest("button"); if (!t) return;
+  const p = projects.find(x => x.id === current);
+  if (t.id === "toggleAll") { showAll = !showAll; render(); return; }
+  if (t.dataset.home) { go(""); return; }
+  if (t.dataset.p) { go(t.dataset.p); return; }
+  if (t.id === "copyAsk") { try { await navigator.clipboard.writeText($("askLine").textContent); toast("Copied"); } catch { toast("Select the line and copy it"); } return; }
+  if (t.dataset.decide) {
+    const id = t.dataset.decide, d = decisions.find(x => x.id === id);
+    const sel = document.querySelector(`input[name="o_${CSS.escape(id)}"]:checked`);
+    if (!sel) { toast("Pick an option first"); return; }
+    const o = d.opts[+sel.value], note = $("note_" + id).value.trim();
+    t.disabled = true;
+    await save("decisions/" + id, ref => ref.update({ status: "decided", choice: +sel.value, choiceText: o.t, note, decidedAt: new Date().toISOString(),
+      claude: { state: o.cur && !note ? "none" : "todo", note: o.cur && !note ? "Already how it works" : "" } }), "Decided");
+    return;
+  }
+  if (t.dataset.reopen) { await save("decisions/" + t.dataset.reopen, ref => ref.update({ status: "open", choice: null, choiceText: "", note: "", claude: { state: "", note: "" } }), "Reopened"); return; }
+  if (t.dataset.done) { await save("decisions/" + t.dataset.done, ref => ref.update({ status: "decided", choiceText: "Done: " + decisions.find(x => x.id === t.dataset.done).q, decidedAt: new Date().toISOString(), claude: { state: "todo", note: "" } }), "Marked done"); return; }
+  if (t.dataset.rmsess && p) { const s = (p.sessions || []).filter((_, i) => i !== +t.dataset.rmsess); await save("projects/" + p.id, ref => ref.update({ sessions: s }), "Removed"); return; }
+  if (t.id === "nsAdd" && p) {
+    const name = $("nsName").value.trim(); if (!name) { toast("Give it a name"); return; }
+    await save("projects/" + p.id, ref => ref.update({ sessions: [...(p.sessions || []), { name, where: $("nsWhere").value.trim() }] }), "Connected"); return;
+  }
+  if (t.id === "ndAdd" && p) {
+    const q = $("ndQ").value.trim(), opts = $("ndOpts").value.split("\n").map(s => s.trim()).filter(Boolean).map(t => ({ t }));
+    if (!q || opts.length < 2) { toast("Need a question and 2+ options"); return; }
+    await save("decisions/" + newId("d"), ref => ref.set({ project: p.id, q, ev: $("ndEv").value.trim(), opts, status: "open", order: 900, createdAt: new Date().toISOString() }), "Added"); return;
+  }
+  if (t.id === "nwAdd" && p) {
+    const q = $("nwQ").value.trim(); if (!q) return;
+    await save("decisions/" + newId("w"), ref => ref.set({ project: p.id, q, status: "waiting", order: 950, createdAt: new Date().toISOString() }), "Added"); return;
+  }
+  if (t.id === "npAdd") {
+    const name = $("npName").value.trim(); if (!name) { toast("Give it a name"); return; }
+    let id = slugOf(name); if (projects.find(x => x.id === id)) id += "-" + Date.now().toString(36).slice(-3);
+    const where = $("npFolder").value.trim();
+    await save("projects/" + id, ref => ref.set({ name, order: 50, sessions: where ? [{ name: name + " session", where }] : [] }), "Project added");
+    go(id); return;
+  }
+});
+
+(async () => {
+  const timer = setTimeout(() => banner("Still connecting to the saved decisions…"), 10000);
+  db = await claude.use("db");
+  if (!db) { clearTimeout(timer); banner("Sign in to claude.ai to see and make decisions."); $("proj").innerHTML = ""; return; }
+  const done = () => { clearTimeout(timer); banner(""); };
+  const fail = err => { clearTimeout(timer); banner("Couldn't load decisions: " + (err?.message || err)); };
+  db.collection("projects").onSnapshot(s => { projects = s.docs.map(x => ({ id: x.id, ...x.data() })); gotP = true; done(); render(); }, fail);
+  db.collection("decisions").onSnapshot(s => { decisions = s.docs.map(x => ({ id: x.id, ...x.data() })); gotD = true; done(); render(); }, fail);
+})();
+}
+</script>
+</body>
+</html>

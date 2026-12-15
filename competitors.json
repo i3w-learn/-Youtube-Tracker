@@ -1,0 +1,17 @@
+{
+  "_help": "Competitor channels for the Competitors page. Public numbers only (YouTube gives no watch hours for other people's channels). Add a channel with its id (starts with UC, from the channel page's share link or 'About') or its @handle, its name and the segment it competes in (NEET, Class 12, Foundation 9 & 10). Remove a line to stop tracking it.",
+  "competitors": [
+    {"id": "UCGw8iWmsw1cPlfcrww-3C0g", "name": "PW NEET", "segment": "NEET"},
+    {"id": "UC4cVyGXNXdec--qdEJVhdFQ", "name": "NEET Wallah Hindi", "segment": "NEET"},
+    {"id": "UCdQwYksctqqiRwqp3PiJMWA", "name": "Unacademy NEET", "segment": "NEET"},
+    {"id": "UCAPDuc6Kfpe1mKjMX367qmA", "name": "Aakash NEET", "segment": "NEET"},
+    {"id": "UCySvBtI4jMLXp0BT9osvASw", "name": "ALLEN NEET", "segment": "NEET"},
+    {"id": "UCS1L9B6Swy1WVXOMWgJuMuw", "name": "Vedantu Biotonic for NEET", "segment": "NEET"},
+    {"id": "UC8zCnnfhz-dvIpVdZ1CheuA", "name": "NCERT Wallah", "segment": "Class 12"},
+    {"id": "UC6k0UlWg59GNng1T-3X71DA", "name": "Next Toppers", "segment": "Foundation 9 & 10"},
+    {"id": "UCdeH0IQxtPy1XKvbb8Kwgqg", "name": "Shobhit Nirwan", "segment": "Foundation 9 & 10"},
+    {"id": "UCphU2bAGmw304CFAzy0Enuw", "name": "Physics Wallah Foundation", "segment": "Foundation 9 & 10"},
+    {"id": "UCVs9oKvZbUe0Mq9zBL62ZSw", "name": "PW Class 9 - NEEV", "segment": "Foundation 9 & 10"},
+    {"id": "UC3HS6gQ79jjn4xHxogw0HiA", "name": "Magnet Brains", "segment": "Foundation 9 & 10"}
+  ]
+}

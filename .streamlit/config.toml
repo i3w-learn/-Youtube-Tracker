@@ -1,0 +1,11 @@
+[server]
+# "poll" only checks the code files. The default watcher also reacts to every database write in
+# data/ (SQLite's -wal/-shm files), which made each click 3-4x slower.
+fileWatcherType = "poll"
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+# Blue accent: red and green are kept for "down" and "up" only.
+primaryColor = "#2563eb"

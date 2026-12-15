@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YouTube Tracker Decisions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a decision register the team scans and ticks off
+   IDEA a project's open-items register: each item a question, its options, the evidence, what runs today
+   PICTURE the mint field: the open count large, with a tally bar per area
+   COLOUR white and black, one mint field #b8f5d0; night black with mint ink
+   TYPE Space Grotesk 700 for figures and titles + Inter for text
+   LAYOUT laptop: mint field left third, decision index right; phone: title, field, index, then items */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0c0c);--ink:light-dark(#111312,#eef3f0);--mute:light-dark(#5b605d,#9aa39e);--rule:light-dark(#e3e6e4,#262a28);--mint:light-dark(#b8f5d0,#123a26);--mintink:light-dark(#0c2b1b,#b8f5d0);--chip:light-dark(#f2f4f3,#181b1a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em}
+h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;margin:0 0 12px;text-wrap:balance}
+h2{font-size:26px;line-height:1.15;margin:0 0 6px}
+h3{font-size:20px;line-height:1.25;margin:0}
+p{margin:0 0 10px;max-width:68ch}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.first{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:0;max-width:1240px;margin:0 auto}
+.field{background:var(--mint);color:var(--mintink);padding:clamp(24px,3vw,40px)}
+.field .num{font-size:clamp(72px,10vw,120px);font-weight:700;line-height:.9}
+.field .lbl{font-size:17px;font-weight:600;margin:6px 0 24px}
+.tally{display:grid;gap:12px}
+.trow{display:grid;grid-template-columns:9.5em minmax(0,1fr) 1.5em;gap:10px;align-items:center;font-size:14px}
+.bar{height:12px;background:color-mix(in srgb,var(--mintink) 14%,transparent)}
+.bar i{display:block;height:100%;background:var(--mintink)}
+.trow b{text-align:right;font-variant-numeric:tabular-nums}
+.side{padding:clamp(24px,3vw,40px);border:1px solid var(--rule);border-left:0}
+.meta{color:var(--mute);font-size:14px;margin-bottom:18px}
+.index{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
+.index li{border-bottom:1px solid var(--rule)}
+.index a{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:10px;padding:11px 2px;color:inherit;text-decoration:none;align-items:baseline;min-height:44px}
+.index a:hover{background:var(--chip)}
+.index a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.index .n{font-family:"Space Grotesk",sans-serif;font-weight:700;color:var(--mute)}
+.tag{font-size:13px;padding:2px 8px;background:var(--chip);white-space:nowrap}
+.tag.hi{background:var(--mint);color:var(--mintink);font-weight:600}
+.item{border-top:2px solid var(--ink);padding:22px 0 30px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:28px}
+.item:first-of-type{border-top-width:2px}
+.q .area{font-size:14px;color:var(--mute);margin-bottom:6px}
+.q h3{margin-bottom:10px}
+.now{font-size:15px;border-left:4px solid var(--mint);padding:6px 12px;background:var(--chip);margin-top:12px}
+.opts{display:grid;gap:10px}
+.opt{border:1px solid var(--rule);padding:12px 14px}
+.opt b{display:block;margin-bottom:2px}
+.opt.cur{border-color:var(--ink)}
+.opt.cur b::after{content:" · tracker does this now";font-weight:500;color:var(--mute);font-size:14px}
+.ev{font-size:15px;color:var(--mute);margin-top:4px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;border-bottom:2px solid var(--ink)}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pdfnote{font-size:14px;color:var(--mute);margin-top:8px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px}
+ul.plain{margin:0;padding-left:18px}
+ul.plain li{margin-bottom:8px}
+@media(max-width:860px){.first{grid-template-columns:minmax(0,1fr)}.side{border-left:1px solid var(--rule);border-top:0}.item,.cols{grid-template-columns:minmax(0,1fr);gap:14px}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.trow{grid-template-columns:7.5em minmax(0,1fr) 1.5em}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute)}}
+</style>
+</head>
+<body>
+
+<div class="band" style="padding-bottom:0">
+  <div class="wrap">
+    <h1>Open decisions for the YouTube tracker</h1>
+    <p class="meta">Things that change what the tracker or the daily report shows. Updated 7 Dec 2026.</p>
+  </div>
+</div>
+
+<div class="band" style="padding-top:12px">
+  <div class="first">
+    <div class="field">
+      <div class="num" id="openNum"></div>
+      <div class="lbl">decisions still open</div>
+      <div class="tally" id="tally"></div>
+    </div>
+    <div class="side">
+      <h2>Start with the top two</h2>
+      <p class="meta">They change the numbers in every daily report.</p>
+      <ol class="index" id="index"></ol>
+    </div>
+  </div>
+</div>
+
+<div class="band" style="padding-top:8px">
+  <div class="wrap" id="items"></div>
+</div>
+
+<div class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>3 Dec: the tracker compared with the PDF report</h2>
+    <p class="meta">This comparison is the evidence for decisions 1 to 3.</p>
+    <div class="scroll">
+      <table class="stack">
+        <thead><tr><th>Column</th><th class="r">Views (PDF)</th><th class="r">Views (tracker)</th><th class="r">Watch hrs (PDF)</th><th class="r">Watch hrs (tracker)</th><th class="r">Subs (PDF)</th><th class="r">New / lost</th></tr></thead>
+        <tbody>
+          <tr><td data-l="Column">NEET</td><td class="r" data-l="Views (PDF)">61,353</td><td class="r" data-l="Views (tracker)">28,749</td><td class="r" data-l="Watch hrs (PDF)">388.6</td><td class="r" data-l="Watch hrs (tracker)">190.3</td><td class="r" data-l="Subs (PDF)">109</td><td class="r" data-l="New / lost">82 / 42</td></tr>
+          <tr><td data-l="Column">Class 12 (tracker adds Class 11)</td><td class="r" data-l="Views (PDF)">35,134</td><td class="r" data-l="Views (tracker)">36,593</td><td class="r" data-l="Watch hrs (PDF)">552.5</td><td class="r" data-l="Watch hrs (tracker)">558.4</td><td class="r" data-l="Subs (PDF)">92</td><td class="r" data-l="New / lost">135 / 39</td></tr>
+          <tr><td data-l="Column">Foundation 9 &amp; 10</td><td class="r" data-l="Views (PDF)">22,804</td><td class="r" data-l="Views (tracker)">22,788</td><td class="r" data-l="Watch hrs (PDF)">225.8</td><td class="r" data-l="Watch hrs (tracker)">225.7</td><td class="r" data-l="Subs (PDF)">71</td><td class="r" data-l="New / lost">71 / 23</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="pdfnote">Class 12 Science alone had 35,147 views and 551.8 hours, almost exactly the PDF. Class 11 Science adds 1,446 views.</p>
+  </div>
+</div>
+
+<div class="band" style="padding-top:0">
+  <div class="wrap cols">
+    <div>
+      <h2>Already decided</h2>
+      <p class="meta">Kept here so the reasons aren't lost.</p>
+      <div class="scroll">
+        <table class="stack">
+          <thead><tr><th>Decision</th><th>Why</th></tr></thead>
+          <tbody id="decided"></tbody>
+        </table>
+      </div>
+    </div>
+    <div>
+      <h2>Waiting on someone else</h2>
+      <p class="meta">Not decisions, but they block numbers.</p>
+      <ul class="plain" id="waiting"></ul>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+const open = [
+  {area:"Daily report", hi:true, q:"Subscribers Gain: new subscribers only, or new minus lost?",
+   ev:"The 3 Dec PDF mixes both. Class 12 shows 92, which is 131 new minus 39 lost. Foundation shows 71, which is new only (new minus lost would be 48).",
+   opts:[{t:"New minus lost (net)",d:"Shows real growth. Can be negative on a bad day.",cur:true},
+         {t:"New subscribers only",d:"Always positive. Matches YouTube Studio's 'subscribers gained'."}],
+   who:"You"},
+  {area:"Channels", hi:true, q:"Which channels belong in the NEET column?",
+   ev:"On 3 Dec the tracker's NEET total is about half the PDF's (28,749 vs 61,353 views). The missing views are most likely in NEET channels that aren't in the tracker yet, such as NEET Infinity 2.0 and Infinity NEET PG Counselling.",
+   opts:[{t:"Add the missing NEET channels",d:"Their owner, akashtyagi.infinitylearn@gmail.com, signs in with add-channel once per channel."},
+         {t:"Keep the current 5 NEET channels",d:"The column won't match past PDF reports.",cur:true}],
+   who:"You, then the owner of the channels"},
+  {area:"Channels", q:"Channels that aren't in any column: report them, or leave them out?",
+   ev:"NEST & IAT Infinity Learn, Infinity Nursing Exams, Infinity JEE Elite, Social Infinity, studio S and kishan kumar are tracked but in no column.",
+   opts:[{t:"Leave them out of the daily report",d:"They still show in the All channels view.",cur:true},
+         {t:"Put some into NEET (e.g. NEST & IAT, Nursing)",d:"Changes the NEET totals."},
+         {t:"Add an 'Other' column",d:"Adds a fourth column to the report."}],
+   who:"You"},
+  {area:"Daily report", q:"Content Created: what counts as one piece?",
+   ev:"On 3 Dec the tracker counts 12 public NEET uploads (1 live, 3 long videos, 8 Shorts). The PDF says 7. Foundation matches exactly (4).",
+   opts:[{t:"Every public upload that day, India time",d:"Includes every Short.",cur:true},
+         {t:"Only some channels or formats",d:"Needs a rule, e.g. which channels or whether Shorts count."}],
+   who:"You, after decision 2"},
+  {area:"Daily report", q:"Which day should the daily report be about?",
+   ev:"YouTube's analytics arrive 2 to 3 days late. On 7 Dec the newest full day is 4 Dec, so the report for 'yesterday' can't be built from the API.",
+   opts:[{t:"Report the newest complete day (2–3 days back)",d:"Exact numbers, always a few days behind.",cur:true},
+         {t:"Keep yesterday's report from YouTube Studio by hand",d:"Same day, but typed in manually; the tracker fills the exact numbers later."}],
+   who:"You"},
+  {area:"Daily report", q:"Lead Generated: typed in by hand, or pulled from where leads are recorded?",
+   ev:"YouTube doesn't know about leads. Today the report has a box per column where someone types the number each day.",
+   opts:[{t:"Type them into the report each day",d:"No setup.",cur:true},
+         {t:"Pull from the lead system (CRM / sheet)",d:"Needs access to wherever leads are stored."}],
+   who:"You"},
+  {area:"Clean-up", q:"Keep or remove the 'kishan kumar' channel and the 10 empty look-alike channels?",
+   ev:"They're hidden from the dashboard by default, but the daily run still checks them, which adds a few minutes.",
+   opts:[{t:"Keep for now",d:"Nothing to do.",cur:true},
+         {t:"Remove them from the tracker",d:"Faster daily run, shorter channel lists."}],
+   who:"You"}
+];
+const decided = [
+  ["Class 12 column includes Class 11 Science","You asked for all 11th and 12th (boards) channels. That's why it is a little above the PDF."],
+  ["Daily run at 12 noon","The laptop must be on and you signed in to Windows at that time."],
+  ["Impressions and CTR come from YouTube's reach reports","The Analytics API doesn't provide them."],
+  ["Studio Manager/Editor access isn't used","It doesn't give API access. Only the channel owner's sign-in works."],
+  ["Content Created counts public uploads only","Private, scheduled and draft uploads are left out."],
+  ["% changes compare with the period just before","Same number of days right before (one day vs the day before). You chose to keep this over comparing with the same weekday a week earlier."],
+  ["Dashboard colours","Green = up, red = down, grey = within ±5%. Bars for very large % jumps are cut short; the label shows the real number."],
+  ["Custom period fetches the video lists live","Top videos, searches and cities for a custom date range come straight from YouTube (cached for 1 hour)."],
+  ["Infinity Treasures left out of the analysis","Hidden from every dashboard view (listed in excluded_channels.json). Its data is still collected."],
+  ["Python dashboard stays the main one","Metabase copy is kept installed (Open Metabase.bat) but not maintained; revisit if sharing becomes a problem."],
+  ["Numbers can be corrected by hand","Hidden edit mode (Ctrl+Shift+E or triple-click the sidebar title). Edits survive the daily run and can be undone."]
+];
+const waiting = [
+  "Access to ytmanagers@wizklub.com, production@wizklub.com and youtube@wizklub.com, so their channels can be added.",
+  "The missing NEET channels, added by akashtyagi.infinitylearn@gmail.com (see decision 2)."
+];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+document.getElementById("openNum").textContent = open.length;
+const areas = {};
+open.forEach(o => areas[o.area] = (areas[o.area] || 0) + 1);
+const max = Math.max(...Object.values(areas));
+document.getElementById("tally").innerHTML = Object.entries(areas).map(([a, n]) =>
+  `<div class="trow"><span>${esc(a)}</span><div class="bar"><i style="width:${n / max * 100}%"></i></div><b>${n}</b></div>`).join("");
+
+document.getElementById("index").innerHTML = open.map((o, i) =>
+  `<li><a href="#d${i + 1}"><span class="n">${i + 1}</span><span>${esc(o.q)}</span><span class="tag${o.hi ? " hi" : ""}">${o.hi ? "Affects numbers" : esc(o.area)}</span></a></li>`).join("");
+
+document.getElementById("items").innerHTML = open.map((o, i) => {
+  const cur = o.opts.find(x => x.cur);
+  return `<section class="item" id="d${i + 1}">
+    <div class="q"><div class="area">${i + 1} · ${esc(o.area)}</div><h3>${esc(o.q)}</h3>
+      <p class="ev">${esc(o.ev)}</p>
+      <div class="now"><b>Until decided:</b> ${esc(cur ? cur.t : "no default")}. <b>Decides:</b> ${esc(o.who)}.</div></div>
+    <div class="opts">${o.opts.map(x => `<div class="opt${x.cur ? " cur" : ""}"><b>${esc(x.t)}</b>${esc(x.d)}</div>`).join("")}</div>
+  </section>`;
+}).join("");
+
+document.getElementById("decided").innerHTML = decided.map(([d, w]) =>
+  `<tr><td data-l="Decision"><b>${esc(d)}</b></td><td data-l="Why">${esc(w)}</td></tr>`).join("");
+document.getElementById("waiting").innerHTML = waiting.map(w => `<li>${esc(w)}</li>`).join("");
+}
+</script>
+</body>
+</html>
